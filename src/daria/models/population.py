@@ -188,18 +188,23 @@ class Population(object):
             return (1-self.fquench) * \
                 (1+np.tanh(self.rturn*(np.log10(m)-self.mocc))) / 2
 
-    def get_sfrd(self,z,include_mask=True,sfr_lim=None):
+    def get_sfrd(self,z,include_mask=True,sfr_lim=None,mh_lim=None):
         """
         Returns cosmic star-formation rate density (Msun/yr/cMpc^3) at `z`.
         """
         self.hmf.update(z=z)
-        if sfr_lim is None:
+        if (sfr_lim is None) and (mh_lim is None):
             m, ok = self.get_integration_bounds(include_mask=include_mask)
-        else:
+        elif mh_lim is None:
             sfr_init = self.get_sfr(self.m)
             ok = np.logical_and(sfr_init > sfr_lim[0],
                                 sfr_init < sfr_lim[1])
             m = self.m[ok]
+        elif sfr_lim is None:
+            ok = np.logical_and(self.m > mh_lim[0],
+                                self.m < mh_lim[1])
+            m = self.m[ok]
+            
         sfr = self.get_sfr(m)
         focc = self.get_focc(m)
         dndlnm = self.hmf.dndlnm[ok] * self.h**3

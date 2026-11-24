@@ -267,7 +267,7 @@ class Universe(object):
         self.update_pop_z(z)
         return self.pop.get_sfr(self.pop.m)
 
-    def get_sfrd(self,z,include_mask=True,sfr_lim=None):
+    def get_sfrd(self,z,include_mask=True,sfr_lim=None,mh_lim=None):
         if type(z) != np.ndarray:
             z = np.array([z])
 
@@ -275,7 +275,7 @@ class Universe(object):
         for i, _z_ in enumerate(z):
             self.update_pop_z(_z_)
             sfrd[i] = self.pop.get_sfrd(_z_,include_mask=include_mask,\
-                                        sfr_lim=sfr_lim)
+                                        sfr_lim=sfr_lim,mh_lim=mh_lim)
 
         return sfrd
 

@@ -104,7 +104,7 @@ class FitVisualizer(object):
     
     @plot_style
     def plot_sfrd(self,z,plot_type='models',ref_pts=None,ref_sim=None,
-                  true_vals=None,sfr_lim=(0.3,np.inf),label='Fit',\
+                  true_vals=None,sfr_lim=(0.3,np.inf),mh_lim=None,label='Fit',\
                   dpi=200,layout='tight',fn=None,xlim=None,ylim=None,\
                   return_sfrds=False,grid=True,discard=1000,thin=200):
         '''
@@ -139,7 +139,7 @@ class FitVisualizer(object):
         for i in range(fchain.shape[0]):
             param_dict = self.make_param_dict(fchain[i])
             model.update(**param_dict)
-            sfrd = model.get_sfrd(z,sfr_lim=sfr_lim)
+            sfrd = model.get_sfrd(z,sfr_lim=sfr_lim,mh_lim=mh_lim)
             sfrds_arr[i][:] = sfrd
 
         if plot_type == 'models':
@@ -219,12 +219,11 @@ class FitVisualizer(object):
         return fig, ax
 
     @plot_style
-    def plot_Aline_vs_z(self,logmh,z_plt='default',line='Ha',alpha=0.05,\
+    def plot_Aline_vs_z(self,logmh,z_plt=(0,6),line='Ha',alpha=0.05,\
                         fn=None,dpi=200,layout='tight',alpha_grid=0.25,\
                         xlim=None,ylim=None,discard=1000,thin=200):
-        if isinstance(z_plt,str):
-            assert z_plt == 'default'
-            z_plt = np.linspace(zrange[0],zrange[1],100)
+        if isinstance(z_plt,tuple):
+            z_plt = np.linspace(z_plt[0],z_plt[1],50)
         fig, ax = plt.subplots(dpi=dpi,layout=layout)
         model = self.model
         
@@ -291,12 +290,11 @@ class FitVisualizer(object):
         return fig, ax
 
     @plot_style
-    def plot_sfr_vs_z(self,logmh,z_plt='default',alpha=0.05,fn=None,dpi=200,\
+    def plot_sfr_vs_z(self,logmh,z_plt=(0,6),alpha=0.05,fn=None,dpi=200,\
                       layout='tight',alpha_grid=0.25,xlim=None,ylim=None,\
                       discard=1000,thin=200):
-        if isinstance(z_plt,str):
-            assert z_plt == 'default'
-            z_plt = np.linspace(zrange[0],zrange[1],100)
+        if isinstance(z_plt,tuple):
+            z_plt = np.linspace(z_plt[0],z_plt[1],50)
         fig, ax = plt.subplots(dpi=dpi,layout=layout)
         model = self.model
 
