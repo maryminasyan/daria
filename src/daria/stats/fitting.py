@@ -60,6 +60,13 @@ def lnpost(x, *args):
 
     lnL = 0.0
 
+    if ('sfr_ext_a' or 'sfr_ext_b') in params:
+        # temporary? while determining good prior range for these params
+        # this is to avoid situations of overly-boosting SFR in small halos
+        sfr = model.get_sfr(0)
+        if np.any(np.diff(sfr) < 0):
+            return -np.inf
+        
     # Fitting cross-correlations
     if 'xcorr' in data:
         assert model.target_prop is not None 
@@ -143,7 +150,7 @@ def lnpost(x, *args):
 
                 if np.any(np.isnan(_lnL)):
                     return -np.inf
-
+    
     # Commenting this check out as it shouldn't be necessary.
     # If we get NaNs, should accept error and troubleshoot from there.
     #if np.any(np.isnan(lnL)) or np.any(np.isnan(lnP)):
