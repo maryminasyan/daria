@@ -8,12 +8,15 @@ def correct_little_h(data,quantity,h_in=0.7,h_out=0.6766):
     else:
         return data
 
-def replace_phi(model,data_dict,lines):
+def replace_phi(model,data_dict,lines,rng=None):
     for z in list(data_dict.keys()):
         log10L, phi = model.get_lf_line(z,lines)
         phi_true = np.interp(data_dict[z]['log10L'],log10L,np.log10(phi))
         err = data_dict[z]['phi_err']
-        phi_obs = np.random.normal(loc=phi_true,scale=err)
+        if rng is None:
+            phi_obs = np.random.normal(loc=phi_true,scale=err)
+        else:
+            phi_obs = rng.normal(loc=phi_true,scale=err)
         data_dict[z]['phi'] = phi_obs
     return data_dict
 
