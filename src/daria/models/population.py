@@ -273,6 +273,7 @@ class Population(object):
         self.hmf.update(z=z)
         m, ok = self.get_integration_bounds(include_mask=False)
 
+        line = mt.get_lines(line)
         if isinstance(line,str):
             log10lum = np.log10(self.get_lum_line(m,line=line))
         else:

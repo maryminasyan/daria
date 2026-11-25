@@ -8,16 +8,20 @@ def correct_little_h(data,quantity,h_in=0.7,h_out=0.6766):
     else:
         return data
 
-def replace_phi(model,data_dict,lines,rng=None):
-    for z in list(data_dict.keys()):
-        log10L, phi = model.get_lf_line(z,lines)
-        phi_true = np.interp(data_dict[z]['log10L'],log10L,np.log10(phi))
-        err = data_dict[z]['phi_err']
-        if rng is None:
-            phi_obs = np.random.normal(loc=phi_true,scale=err)
-        else:
-            phi_obs = rng.normal(loc=phi_true,scale=err)
-        data_dict[z]['phi'] = phi_obs
+def replace_phi(model,data_dict,rng=None):
+    for line in list(data_dict.keys()):
+        data_dict_line = data_dict[line]
+        for z in list(data_dict.keys()):
+            data_dict_line_z = data_dict_line[z]
+            log10L, phi = model.get_lf_line(z,lines)
+            phi_true = np.interp(data_dict_line_z['log10L'],log10L,\
+                                 np.log10(phi))
+            err = data_dict_line_z['phi_err']
+            if rng is None:
+                phi_obs = np.random.normal(loc=phi_true,scale=err)
+            else:
+                phi_obs = rng.normal(loc=phi_true,scale=err)
+            data_dict_line_z['phi'] = phi_obs
     return data_dict
 
 def get_lf_xlabel(line):
@@ -74,3 +78,4 @@ def plot_lf_compilation(data,line,vrange,with_center=False,dpi=150,\
     cbar.ax.tick_params(labelsize=label_fontsize)
     
     return fig, ax
+        

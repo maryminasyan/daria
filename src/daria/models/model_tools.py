@@ -192,3 +192,11 @@ def get_sfr_slope_label(slope_lo,slope_hi):
 
 def get_sfr_ext_label(ext_a,ext_b):
     return f'sfr_ext_a{ext_a:.3f}_b{ext_b:.3f}'
+
+def get_lines(line):
+    if line == 'HaNII':
+        return ['Ha','NII']
+    elif line == 'HbOIII':
+        return ['Hb','OIII_5007','OIII_4959']
+    else:
+        return line

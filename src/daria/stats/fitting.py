@@ -122,18 +122,12 @@ def lnpost(x, *args):
         fit_lf_lines = data['fit_lf_lines']
         lfs = data['line_lfs']
         for line in fit_lf_lines:
-            if line == 'HbOIII':
-                lines_use = ['Hb','OIII_5007','OIII_4959']
-            elif line == 'HaNII':
-                lines_use = ['Ha','NII']
-            else:
-                lines_use = line
             lf_l = lfs[line]
             zs_l = list(lf_l.keys())
             for z_l in zs_l:
                 lf_l_z = lf_l[z_l]
                 keys = list(lf_l_z.keys())
-                logL, phi = model.get_lf_line(z=z_l,line=lines_use)
+                logL, phi = model.get_lf_line(z=z_l,line=line)
                 ''' Avoid default np interp boundary conditions and penalize
                 instances where the proposed model has no objects with
                 luminosities at the observed data points. '''
