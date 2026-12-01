@@ -11,9 +11,9 @@ def correct_little_h(data,quantity,h_in=0.7,h_out=0.6766):
 def replace_phi(model,data_dict,rng=None):
     for line in list(data_dict.keys()):
         data_dict_line = data_dict[line]
-        for z in list(data_dict.keys()):
+        for z in list(data_dict_line.keys()):
             data_dict_line_z = data_dict_line[z]
-            log10L, phi = model.get_lf_line(z,lines)
+            log10L, phi = model.get_lf_line(z,line)
             phi_true = np.interp(data_dict_line_z['log10L'],log10L,\
                                  np.log10(phi))
             err = data_dict_line_z['phi_err']
