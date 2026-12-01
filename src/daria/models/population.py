@@ -89,6 +89,16 @@ class Population(object):
             mhi = np.inf
         ok = np.logical_and(m >= mlo, m < mhi)
         return m[ok], ok
+
+    def get_mass_from_arg(self,mass):
+        if isinstance(mass,str):
+            mass = mass.lower()
+            if mass in ['mlim','mask']:
+                return self.exponentiate(getattr(self,mass))
+            else:
+                raise ValueError('if mass is string, must be mask or mlim')
+        else:
+            return mass
     
     @property
     def hmf(self):
@@ -415,13 +425,19 @@ class Population(object):
 
         return top / bot
 
-    def get_nuInu(self,z,line='Ha',cross_shot=False):
+    def get_nuInu(self,z,line='Ha',cross_shot=False,mrange=None):
         """
         Compute the line emissivity (nW/m^2/sr) at redshift `z`.
         """
         self.hmf.update(z=z)
-        m_use, ok = self.get_integration_bounds(cross_shot=cross_shot)
-
+        if mlim is None:
+            m_use, ok = self.get_integration_bounds(cross_shot=cross_shot)
+        else:
+            m_lo = self.get_mass_from_arg(mrange[0])
+            m_hi = self.get_mass_from_arg(mrange[1])
+            ok = np.logical_and(self.m >= m_lo, self.m < m_hi)
+            m_use = self.m[ok]
+            
         H, chi = self.get_Hcm_and_chi(z)
         nu = self.get_freq_line(line)                           # Hz
         dchi_dnu = c * (1. + z)**2 / H / nu                     # Mpc Hz^-1
