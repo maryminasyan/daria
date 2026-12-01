@@ -430,7 +430,7 @@ class Population(object):
         Compute the line emissivity (nW/m^2/sr) at redshift `z`.
         """
         self.hmf.update(z=z)
-        if mlim is None:
+        if mrange is None:
             m_use, ok = self.get_integration_bounds(cross_shot=cross_shot)
         else:
             m_lo = self.get_mass_from_arg(mrange[0])
