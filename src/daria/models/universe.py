@@ -19,7 +19,7 @@ class Universe(object):
                  norm_sfr_logz=0,mbreak_sfr_0=10.8,mbreak_sfr_z=0.635,\
                  slope_lo_sfr=0.85,slope_hi_sfr=3.05,mocc_0=12,mocc_z=1,\
                  norm_Av_0=1.5,norm_Av_z=-0.3,slope_Av=0,fquench=0,\
-                 sfr_ext_a=0,sfr_ext_b=0,**kwargs):
+                 sfr_ext_a=0,sfr_ext_b=0,sfr_floor=0,**kwargs):
         """
         Note - mlim, mask, mmin_0, and norm_sfr_0 are all LOG quantities.
         
@@ -96,6 +96,7 @@ class Universe(object):
         self.slope_Av = slope_Av
         self.sfr_ext_a = sfr_ext_a
         self.sfr_ext_b = sfr_ext_b
+        self.sfr_floor = sfr_floor
 
         # Metal line parameters depend on the chosen model
         mt.set_attrs(self,mt.get_default_dict(self.metal_line_model),**kwargs)
@@ -129,7 +130,8 @@ class Universe(object):
                               slope_hi_sfr=self.slope_hi_sfr,\
                               norm_Av=self.norm_Av_0,slope_Av=self.slope_Av,\
                               sfr_ext_a=self.sfr_ext_a,\
-                              sfr_ext_b=self.sfr_ext_b,mocc=self.mocc_0,\
+                              sfr_ext_b=self.sfr_ext_b,\
+                              sfr_floor=self.sfr_floor,mocc=self.mocc_0,\
                               fquench=self.fquench,**kwargs)
         self.update_pop_z(0) # hacky way to assign correct mlim and mask...
 
@@ -535,7 +537,9 @@ class Universe(object):
         sfr_slope_label = mt.get_sfr_slope_label(self.slope_lo_sfr,\
                                                  self.slope_hi_sfr)
         sfr_ext_label = mt.get_sfr_ext_label(self.sfr_ext_a,self.sfr_ext_b)
-
+        if self.sfr_floor != 0:
+            sfr_ext_label += f'_floor{self.sfr_floor:.3f}'
+        
         label = os.path.join('univ',tp_label,conti_label,mask_label,\
                              mmin_label,rturn_label,mocc_label,dust_label,\
                              sfr_label,sfr_mbreak_label,sfr_slope_label,\

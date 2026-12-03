@@ -12,8 +12,8 @@ class Population(object):
     def __init__(self,target_prop=None,metal_line_model='l_sfr',mlim=11,\
                  mask=12,mmin=8,rturn=-1,norm_sfr=-3.65,mbreak_sfr=10.8,\
                  slope_lo_sfr=0.85,slope_hi_sfr=3.05,norm_Av=1.5,slope_Av=0,\
-                 sfr_ext_a=0,sfr_ext_b=0,sfr_scatter=False,mocc=12,\
-                 fquench=0,**kwargs):
+                 sfr_ext_a=0,sfr_ext_b=0,sfr_scatter=False,sfr_floor=0,\
+                 mocc=12,fquench=0,**kwargs):
         """
         Note - mlim, mask, mmin, and norm_sfr are all LOG quantities.
         
@@ -39,6 +39,7 @@ class Population(object):
         self.slope_Av = slope_Av
         self.sfr_ext_a = sfr_ext_a
         self.sfr_ext_b = sfr_ext_b
+        self.sfr_floor = sfr_floor
 
         # Metal line parameters depend on the chosen model
         mt.set_attrs(self,mt.get_default_dict(self.metal_line_model),**kwargs)
@@ -188,6 +189,10 @@ class Population(object):
              (m / mbreak_sfr)**-self.slope_hi_sfr)
 
         sfr *= (1+(m/1e10)**self.sfr_ext_a)**self.sfr_ext_b
+
+        sfr_floor = self.exponentiate(self.sfr_floor)
+        sfr[sfr < sfr_floor] = sfr_floor
+        
         return sfr
 
     def get_focc(self,m):
@@ -925,6 +930,8 @@ class Population(object):
         sfr_slope_label = mt.get_sfr_slope_label(self.slope_lo_sfr,\
                                                  self.slope_hi_sfr)
         sfr_ext_label = mt.get_sfr_ext_label(self.sfr_ext_a,self.sfr_ext_b)
+        if self.sfr_floor != 0:
+            sfr_ext_label += f'_floor{self.sfr_floor:.3f}'
         label = os.path.join('pop',tp_label,mask_label,mmin_label,rturn_label,\
                              dust_label,sfr_label,sfr_slope_label,\
                              sfr_ext_label,metal_label)
