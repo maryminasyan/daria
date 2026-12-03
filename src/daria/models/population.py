@@ -12,7 +12,7 @@ class Population(object):
     def __init__(self,target_prop=None,metal_line_model='l_sfr',mlim=11,\
                  mask=12,mmin=8,rturn=-1,norm_sfr=-3.65,mbreak_sfr=10.8,\
                  slope_lo_sfr=0.85,slope_hi_sfr=3.05,norm_Av=1.5,slope_Av=0,\
-                 sfr_ext_a=0,sfr_ext_b=0,sfr_scatter=False,sfr_floor=0,\
+                 sfr_ext_a=0,sfr_ext_b=0,sfr_scatter=False,sfr_floor=None,\
                  mocc=12,fquench=0,**kwargs):
         """
         Note - mlim, mask, mmin, and norm_sfr are all LOG quantities.
@@ -190,8 +190,9 @@ class Population(object):
 
         sfr *= (1+(m/1e10)**self.sfr_ext_a)**self.sfr_ext_b
 
-        sfr_floor = self.exponentiate(self.sfr_floor)
-        sfr[sfr < sfr_floor] = sfr_floor
+        if self.sfr_floor is not None:
+            sfr_floor = self.exponentiate(self.sfr_floor)
+            sfr[sfr < sfr_floor] = sfr_floor
         
         return sfr
 
@@ -300,6 +301,9 @@ class Population(object):
             
         dlog10lum = np.diff(log10lum)
 
+        # need to handle min sfr floor scenarios slightly carefully ...
+        sfr_floor_fix = (np.any(dlog10lum == 0) and \
+                         (self.sfr_floor is not None))
         ''' The relationship between line luminosity and halo mass can be
         double- or even triple-valued depending on the strength of dust
         attenuation. If it is monotonic, we have a straightforward mapping
@@ -307,7 +311,7 @@ class Population(object):
         we must handle the luminosity function more carefully by splitting
         it into chunks where the line luminosity vs. halo mass relation
         increases/decreases. '''
-        if np.all(dlog10lum > 0):
+        if np.all(dlog10lum > 0) or sfr_floor_fix:
             # monotonically increasing; ideal case
             dlnmdlog10l = np.diff(np.log(m)) / dlog10lum
             focc = self.get_focc(m[0:-1])
@@ -315,7 +319,15 @@ class Population(object):
             dndlnm = dndlnm[0:-1]
             # dndlnm = self.hmf.dndlnm[ok[0:-1]] * self.h**3
             lf = dndlnm * dlnmdlog10l * focc
-            return log10lum[0:-1], lf
+            log10lum_return = log10lum[0:-1]
+            if sfr_floor_fix:
+                ''' mapping Mh -> SFR -> L means you will have an array with
+                a bunch of identical luminosities + issues with np diff '''
+                idx_start = np.max(np.argwhere(log10lum_return == \
+                                               np.min(log10lum_return)))
+                return log10lum_return[idx_start:], lf[idx_start:]
+            else:
+                return log10lum[0:-1], lf
         else:
             # double/triple-valued behavior
             decreasing_idxs = np.where(dlog10lum < 0)[0]
@@ -930,7 +942,7 @@ class Population(object):
         sfr_slope_label = mt.get_sfr_slope_label(self.slope_lo_sfr,\
                                                  self.slope_hi_sfr)
         sfr_ext_label = mt.get_sfr_ext_label(self.sfr_ext_a,self.sfr_ext_b)
-        if self.sfr_floor != 0:
+        if self.sfr_floor is not None:
             sfr_ext_label += f'_floor{self.sfr_floor:.3f}'
         label = os.path.join('pop',tp_label,mask_label,mmin_label,rturn_label,\
                              dust_label,sfr_label,sfr_slope_label,\
