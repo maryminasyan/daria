@@ -213,12 +213,12 @@ class Population(object):
             m, ok = self.get_integration_bounds(include_mask=include_mask)
         elif mh_lim is None:
             sfr_init = self.get_sfr(self.m)
-            ok = np.logical_and(sfr_init > sfr_lim[0],
-                                sfr_init < sfr_lim[1])
+            mmin = self.exponentiate(self.mmin)
+            ok = (sfr_init > sfr_lim[0]) & (sfr_init < sfr_lim[1]) & \
+                (self.m > mmin)
             m = self.m[ok]
         elif sfr_lim is None:
-            ok = np.logical_and(self.m > mh_lim[0],
-                                self.m < mh_lim[1])
+            ok = (self.m > mh_lim[0]) & (self.m < mh_lim[1])
             m = self.m[ok]
             
         sfr = self.get_sfr(m)
