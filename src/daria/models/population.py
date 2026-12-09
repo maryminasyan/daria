@@ -508,7 +508,9 @@ class Population(object):
             else:
                 dz_g = zbin[1] - zbin[0]
                 z = np.mean(zbin)
-                dz_gl = min(dz_l,dz_g)
+                zlo_gl = max(zlo_l,zbin[0])
+                zhi_gl = min(zhi_l,zbin[1])
+                dz_gl = zhi_gl - zlo_gl
 
         # Otherwise, assume "perfect" redshift bin that matches exactly
         # the range probed by the channel.
@@ -797,12 +799,12 @@ class Population(object):
         """
         z, dz_g, dz_l, dz_gl = self.get_z_dz(channel,line,zbin=zbin)
 
-        if (dz_g == 0) or (dz_l == 0):
+        if (dz_g == 0) or (dz_l == 0) or (dz_gl == 0):
             return 0
 
         nuInu_l = self.get_nuInu(z,line=line,cross_shot=True)
 
-        return (dz_g / dz_l) * nuInu_l / (n_target * sqdeg_per_std)
+        return (dz_gl / dz_l) * nuInu_l / (n_target * sqdeg_per_std)
 
     def get_xcorr_chan_line(self,channel,zbin=None,n_target=None,\
                             b_target=None,line='Ha'):
