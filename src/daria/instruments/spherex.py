@@ -3,7 +3,7 @@ import astropy.units as u
 from importlib import resources
 
 class SPHEREx(object):
-    def __init__(self,field='deep',noise='default'):
+    def __init__(self,field='deep',noise='default',ch_type='mapmaker'):
         self.noise = self.__get_noise(noise)
         self.field = field.lower()
         self.fsky_deep = 200 * (np.pi/180)**2 / (4*np.pi)
@@ -14,6 +14,8 @@ class SPHEREx(object):
         self.band_R = [41,41,41,35,110,130] # spectral resolution per array
         self.chs_per_array = 17
         self.chs_tot = 51
+        self.ch_type = ch_type.lower()
+        self.ch_path = self.__get_ch_path()
         wl_bins, nu_bins = self.__get_channel_bins()
         self.wl_bins = wl_bins.value
         self.nu_bins = nu_bins.value
@@ -23,7 +25,15 @@ class SPHEREx(object):
         self.beam = (self.reso**2).to(u.sr)
 
         self.Cl_noise = self.__get_Cl_noise()
-        
+
+    def __get_ch_path(self):
+        if self.ch_type == 'prelaunch':
+            fn = 'SPHEREx_1sigma_noise.txt'
+        else:
+            assert self.ch_type == 'mapmaker', 'Unsupported ch_type'
+            fn = 'mapmaker_wls.txt'
+        return resources.files('daria') / f'instruments/data/SPHEREx/{fn}'
+
     def __get_fsky(self):
         field = self.field
         if field == 'deep':
@@ -52,8 +62,12 @@ class SPHEREx(object):
             return noise
 
     def __get_channel_bins(self):
-        noise_data = self.noise
-        wl_bins = noise_data[:,0] * u.um
+        if self.ch_type == 'prelaunch':
+            noise_data = self.noise
+            wl_bins = noise_data[:,0] * u.um
+        else:
+            wl_path = self.ch_path
+            wl_bins = np.loadtxt(wl_path,skiprows=1,usecols=(1)) * u.um
         nu_bins = wl_bins.to(u.GHz,equivalencies=u.spectral())
         return wl_bins, nu_bins
         
@@ -67,17 +81,25 @@ class SPHEREx(object):
         return Cl_noise.value
 
     def get_wl_edges(self):
-        wl_bins = self.wl_bins
-        # [band_R[0], band_R[0], ... , band_R[1], ..., band_R[5] 17 times each]
-        R_bins = np.array([[self.band_R[i]] * self.chs_per_array \
-                           for i in range(len(self.band_R))]).flatten()
-        dwls = wl_bins / R_bins
-        wl_edges = np.array([[wl_bins - (dwls/2)],\
-                             [wl_bins + (dwls/2)]]).T.squeeze(axis=1)
+        if self.ch_type == 'prelaunch':
+            wl_bins = self.wl_bins
+            # [band_R[0], band_R[0], ... , band_R[1], ..., band_R[5] 17 x each
+            R_bins = np.array([[self.band_R[i]] * self.chs_per_array \
+                               for i in range(len(self.band_R))]).flatten()
+            dwls = wl_bins / R_bins
+            wl_edges = np.array([[wl_bins - (dwls/2)],\
+                                 [wl_bins + (dwls/2)]]).T.squeeze(axis=1)
+        else:
+            wl_path = self.ch_path
+            wl_edges = np.loadtxt(wl_path,skiprows=1,usecols=(2,3))            
         return wl_edges
         
     def label(self):
-        return f'inst_spherex_{self.field}'
+        if self.ch_type == 'mapmaker':
+            wls_str = '_mapmaker_wls'
+        else:
+            wls_str = '' # backwards compatibility
+        return f'inst_spherex_{self.field}{wls_str}'
     
 class SPHERExCat(object):
     def __init__(self,zerr_type=2):
